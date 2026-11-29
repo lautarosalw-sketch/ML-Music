@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#E10600" />
+  <meta name="description" content="Miraculous Music - App de música temática de Miraculous Ladybug" />
+  <title>Miraculous Music</title>
+  <style>
+    :root {
+      --primary: #E10600;
+      --secondary: #1A1A1A;
+      --accent: #FFD100;
+      --bg: #0f0f0f;
+      --card: #1c1c1c;
+      --text: #ffffff;
+      --text-muted: #aaaaaa;
+      --radius: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, var(--secondary) 0%, transparent 100%);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 60%, transparent);
+    }
+
+    .profile-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      background: var(--card);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s, border-color 0.3s;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .profile-btn:active {
+      transform: scale(0.92);
+    }
+
+    .profile-btn .emoji {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    main {
+      padding: 0 20px 120px;
+    }
+
+    .now-playing {
+      text-align: center;
+      margin: 24px 0 32px;
+    }
+
+    .album-art {
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 20px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--primary), var(--secondary));
+      display: grid;
+      place-items: center;
+      font-size: 80px;
+      box-shadow: 0 20px 40px color-mix(in srgb, var(--primary) 35%, transparent);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.5s;
+    }
+
+    .album-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), transparent 60%);
+    }
+
+    .track-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .track-artist {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-container {
+      margin: 28px 0 12px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #333;
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 20px 0 36px;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 28px;
+      cursor: pointer;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.9);
+    }
+
+    .ctrl-btn.play {
+      width: 68px;
+      height: 68px;
+      font-size: 32px;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .song-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--card);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .song-item:active {
+      transform: scale(0.98);
+    }
+
+    .song-item.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+    }
+
+    .song-num {
+      width: 28px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .song-duration {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px 28px 0 0;
+      padding: 24px 20px 40px;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: #333;
+      border: none;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .theme-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+
+    .theme-item:active {
+      background: #2a2a2a;
+    }
+
+    .theme-item.selected .theme-circle {
+      box-shadow: 0 0 0 3px var(--primary), 0 0 12px color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    .theme-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      border: 3px solid transparent;
+      transition: box-shadow 0.25s, transform 0.2s;
+    }
+
+    .theme-item:active .theme-circle {
+      transform: scale(0.9);
+    }
+
+    .theme-name {
+      font-size: 0.7rem;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: color-mix(in srgb, var(--secondary) 90%, black);
+      backdrop-filter: blur(20px);
+      padding: 12px 20px 28px;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #333;
+      z-index: 40;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item span {
+      font-size: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--primary);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🐞</div>
+      <span>Miraculous Music</span>
+    </div>
+    <button class="profile-btn" id="profileBtn" title="Cambiar tema">
+      <div class="emoji" id="profileEmoji">🐞</div>
+    </button>
+  </header>
+
+  <main>
+    <div class="now-playing">
+      <div class="album-art" id="albumArt">🐞</div>
+      <div class="track-title" id="trackTitle">Lucky Charm</div>
+      <div class="track-artist" id="trackArtist">Miraculous OST</div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="totalTime">3:24</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="prevBtn">⏮</button>
+      <button class="ctrl-btn play" id="playBtn">▶</button>
+      <button class="ctrl-btn" id="nextBtn">⏭</button>
+    </div>
+
+    <div class="section-title">🎵 Playlist Miraculous</div>
+    <div class="playlist" id="playlist"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <button class="nav-item active"><span>🏠</span>Inicio</button>
+    <button class="nav-item"><span>🔍</span>Buscar</button>
+    <button class="nav-item"><span>📚</span>Biblioteca</button>
+    <button class="nav-item"><span>⚙️</span>Ajustes</button>
+  </div>
+
+  <div class="modal-overlay" id="themeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Elige tu Miraculous</div>
+        <button class="close-btn" id="closeModal">✕</button>
+      </div>
+      <div class="themes-grid" id="themesGrid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    const themes = [
+      { id: 'ladybug', name: 'Ladybug', emoji: '🐞', primary: '#E10600', secondary: '#1A1A1A', accent: '#FFD100' },
+      { id: 'catnoir', name: 'Cat Noir', emoji: '🐈‍⬛', primary: '#1A1A1A', secondary: '#2E7D32', accent: '#A5D6A7' },
+      { id: 'fox', name: 'Rena Rouge', emoji: '🦊', primary: '#FF6D00', secondary: '#3E2723', accent: '#FFAB40' },
+      { id: 'turtle', name: 'Carapace', emoji: '🐢', primary: '#2E7D32', secondary: '#1B5E20', accent: '#81C784' },
+      { id: 'bee', name: 'Queen Bee', emoji: '🐝', primary: '#F9A825', secondary: '#F57F17', accent: '#FFF176' },
+      { id: 'butterfly', name: 'Hawk Moth', emoji: '🦋', primary: '#6A1B9A', secondary: '#4A148C', accent: '#CE93D8' },
+      { id: 'peacock', name: 'Mayura', emoji: '🦚', primary: '#1565C0', secondary: '#0D47A1', accent: '#90CAF9' },
+      { id: 'snake', name: 'Viperion', emoji: '🐍', primary: '#00695C', secondary: '#004D40', accent: '#80CBC4' },
+      { id: 'dragon', name: 'Ryuko', emoji: '🐉', primary: '#C62828', secondary: '#B71C1C', accent: '#EF9A9A' },
+      { id: 'rabbit', name: 'Bunnyx', emoji: '🐰', primary: '#5C6BC0', secondary: '#303F9F', accent: '#9FA8DA' },
+      { id: 'horse', name: 'Pegasus', emoji: '🐴', primary: '#5D4037', secondary: '#3E2723', accent: '#BCAAA4' },
+      { id: 'monkey', name: 'King Monkey', emoji: '🐵', primary: '#6D4C41', secondary: '#4E342E', accent: '#A1887F' },
+      { id: 'mouse', name: 'Multimouse', emoji: '🐭', primary: '#78909C', secondary: '#455A64', accent: '#B0BEC5' },
+      { id: 'pig', name: 'Pigella', emoji: '🐷', primary: '#EC407A', secondary: '#C2185B', accent: '#F8BBD0' },
+      { id: 'dog', name: 'Barkk', emoji: '🐶', primary: '#8D6E63', secondary: '#5D4037', accent: '#D7CCC8' },
+      { id: 'rooster', name: 'Rooster Bold', emoji: '🐓', primary: '#D32F2F', secondary: '#B71C1C', accent: '#FFCDD2' },
+      { id: 'goat', name: 'Caprikid', emoji: '🐐', primary: '#212121', secondary: '#000000', accent: '#E0E0E0' },
+      { id: 'ox', name: 'Minotaurox', emoji: '🐂', primary: '#1565C0', secondary: '#0D47A1', accent: '#64B5F6' },
+      { id: 'tiger', name: 'Purple Tigress', emoji: '🐯', primary: '#7B1FA2', secondary: '#4A148C', accent: '#E1BEE7' },
+      { id: 'eagle', name: 'Eagle', emoji: '🦅', primary: '#5D4037', secondary: '#3E2723', accent: '#A1887F' },
+    ];
+
+    const songs = [
+      { title: 'Lucky Charm', artist: 'Miraculous OST', duration: '3:24', emoji: '🐞', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+      { title: 'Cataclysm', artist: 'Miraculous OST', duration: '2:58', emoji: '🐈‍⬛', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+      { title: 'Mirage', artist: 'Rena Rouge Theme', duration: '3:12', emoji: '🦊', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+      { title: 'Shell-ter', artist: 'Carapace Theme', duration: '2:45', emoji: '🐢', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+      { title: 'Venom', artist: 'Queen Bee Theme', duration: '3:01', emoji: '🐝', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' },
+      { title: 'Akumatization', artist: 'Hawk Moth Theme', duration: '3:40', emoji: '🦋', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3' },
+      { title: 'Amokization', artist: 'Mayura Theme', duration: '2:55', emoji: '🦚', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3' },
+      { title: 'Second Chance', artist: 'Viperion Theme', duration: '3:18', emoji: '🐍', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' },
+      { title: 'Dragon Miraculous', artist: 'Ryuko Theme', duration: '3:05', emoji: '🐉', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3' },
+      { title: 'Burrow', artist: 'Bunnyx Theme', duration: '2:50', emoji: '🐰', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3' },
+    ];
+
+    let currentTheme = themes[0];
+    let currentSongIndex = 0;
+    let isPlaying = false;
+
+    const audio = document.getElementById('audio');
+    const profileBtn = document.getElementById('profileBtn');
+    const profileEmoji = document.getElementById('profileEmoji');
+    const themeModal = document.getElementById('themeModal');
+    const closeModal = document.getElementById('closeModal');
+    const themesGrid = document.getElementById('themesGrid');
+    const playlistEl = document.getElementById('playlist');
+    const playBtn = document.getElementById('playBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressBar = document.getElementById('progressBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalTimeEl = document.getElementById('totalTime');
+    const trackTitle = document.getElementById('trackTitle');
+    const trackArtist = document.getElementById('trackArtist');
+    const albumArt = document.getElementById('albumArt');
+    const toast = document.getElementById('toast');
+
+    function init() {
+      const saved = localStorage.getItem('miraculous-theme');
+      if (saved) {
+        const t = themes.find(th => th.id === saved);
+        if (t) applyTheme(t);
+      } else {
+        applyTheme(themes[0]);
+      }
+
+      renderThemes();
+      renderPlaylist();
+      loadSong(0);
+
+      profileBtn.addEventListener('click', () => themeModal.classList.add('open'));
+      closeModal.addEventListener('click', () => themeModal.classList.remove('open'));
+      themeModal.addEventListener('click', (e) => {
+        if (e.target === themeModal) themeModal.classList.remove('open');
+      });
+
+      playBtn.addEventListener('click', togglePlay);
+      prevBtn.addEventListener('click', () => changeSong(-1));
+      nextBtn.addEventListener('click', () => changeSong(1));
+
+      progressBar.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        audio.currentTime = pct * (audio.duration || 0);
+        updateProgress();
+      });
+
+      audio.addEventListener('ended', () => changeSong(1));
+      audio.addEventListener('loadedmetadata', () => {
+        totalTimeEl.textContent = formatTime(audio.duration);
+      });
+      audio.addEventListener('timeupdate', updateProgress);
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.style.setProperty('--primary', theme.primary);
+      document.documentElement.style.setProperty('--secondary', theme.secondary);
+      document.documentElement.style.setProperty('--accent', theme.accent);
+      document.querySelector('meta[name="theme-color"]').content = theme.primary;
+
+      profileEmoji.textContent = theme.emoji;
+      albumArt.textContent = theme.emoji;
+      document.querySelector('.logo-icon').textContent = theme.emoji;
+
+      localStorage.setItem('miraculous-theme', theme.id);
+
+      document.querySelectorAll('.theme-item').forEach(el => {
+        el.classList.toggle('selected', el.dataset.id === theme.id);
+      });
+
+      showToast(`Tema: ${theme.name}`);
+    }
+
+    function renderThemes() {
+      themesGrid.innerHTML = themes.map(t => `
+        <div class="theme-item \( {t.id === currentTheme.id ? 'selected' : ''}" data-id=" \){t.id}">
+          <div class="theme-circle" style="background: ${t.primary}; color: white;">
+            ${t.emoji}
+          </div>
+          <div class="theme-name">${t.name}</div>
+        </div>
+      `).join('');
+
+      themesGrid.querySelectorAll('.theme-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const t = themes.find(th => th.id === el.dataset.id);
+          applyTheme(t);
+          themeModal.classList.remove('open');
+        });
+      });
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = songs.map((s, i) => `
+        <div class="song-item \( {i === currentSongIndex ? 'active' : ''}" data-index=" \){i}">
+          <div class="song-num">${i + 1}</div>
+          <div class="song-info">
+            <div class="song-name">${s.emoji} ${s.title}</div>
+            <div class="song-meta">${s.artist}</div>
+          </div>
+          <div class="song-duration">${s.duration}</div>
+        </div>
+      `).join('');
+
+      playlistEl.querySelectorAll('.song-item').forEach(el => {
+        el.addEventListener('click', () => {
+          loadSong(parseInt(el.dataset.index));
+          play();
+        });
+      });
+    }
+
+    function loadSong(index) {
+      currentSongIndex = index;
+      const song = songs[index];
+      audio.src = song.src;
+      trackTitle.textContent = song.title;
+      trackArtist.textContent = song.artist;
+      albumArt.textContent = song.emoji || currentTheme.emoji;
+      totalTimeEl.textContent = song.duration;
+      progressFill.style.width = '0%';
+      currentTimeEl.textContent = '0:00';
+
+      document.querySelectorAll('.song-item').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+    }
+
+    function togglePlay() {
+      if (isPlaying) pause();
+      else play();
+    }
+
+    function play() {
+      audio.play().catch(() => {
+        showToast('Toca de nuevo para reproducir');
+      });
+      isPlaying = true;
+      playBtn.textContent = '⏸';
+    }
+
+    function pause() {
+      audio.pause();
+      isPlaying = false;
+      playBtn.textContent = '▶';
+    }
+
+    function changeSong(dir) {
+      let next = currentSongIndex + dir;
+      if (next < 0) next = songs.length - 1;
+      if (next >= songs.length) next = 0;
+      loadSong(next);
+      if (isPlaying) play();
+    }
+
+    function updateProgress() {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      progressFill.style.width = pct + '%';
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `\( {m}: \){s.toString().padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    init();
+  </script>
+</body>
+</html>
